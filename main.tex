@@ -17,9 +17,24 @@
 \usepackage{amsmath}
 
 % Title information
-\title[HES Denoising]{A Heuristic for Denoising Hall Effect Sensor Signals: A Case Study in Weld Current Detection}
-\author{Matthew Belanger}
-\institute{University of Windsor}
+\title[MSc Proposal]{Real Time Blind Source Separation of Hall Effect Signals for Current Detection for Inline Resistance Spot Weld Process Monitoring}
+\author{
+    Matthew Belanger
+}
+
+\institute[]{\textbf{Supervisors: }Dr. Roman Maev \textit{Physics} \& Dr. Ziad Kobti \textit{Computer Science}\\
+    \vspace{0.5mm}
+    \textbf{Internal Reader:} Dr. Jessica Chen \textit{Computer Science}
+    \\
+    \vspace{0.5mm}
+    \textbf{External Reader:} Dr. TJ Hammond \textit{Physics}
+    \\
+    \vspace{4.5mm}
+    \textbf{MSc Proposal for the School of Computer Science}
+    \\
+    \vspace{0.5mm}
+    University of Windsor
+}
 \date{\today}
 
 \begin{document}
@@ -30,10 +45,90 @@
 \end{frame}
 
 %------------------------------------------------
-\begin{frame}
-    \tableofcontents
+% \begin{frame}
+%     \tableofcontents
+% \end{frame}
+
+
+
+%------------------------------------------------
+
+\section{Motivation}
+\begin{frame}{Research Motivation}
+    \begin{itemize}
+        \item Resistance Spot Welding (RSW) is the most used welding method \cite{met14020185}
+        \item Weld inspection after solidification only can view the final result
+        \item Inline process monitoring is a step towards zero defect manufacturing \cite{Tusinean2024}
+        \item Real-time non-destructive process monitoring enables \cite{Tusinean2024}:
+        \begin{itemize}
+            \item Quick defect detection
+            \item Improved quality control, through adaptive welding
+            \item Reduced rework and scrap
+        \end{itemize}
+    \end{itemize}
+
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.35\linewidth]{images/spot-welding-diagram.jpg}\\
+        Resistance Spot Weld Diagram \cite{TBWS2026resistance}
+        \label{fig:rsw_diagram}
+    \end{figure}
 \end{frame}
 
+%------------------------------------------------
+\begin{frame}{Challenges}
+    \begin{columns}
+        \begin{column}{0.4\textwidth}
+            \begin{itemize}
+                \item Manufacturing environments contain many RSW guns
+                \item Magnetic interference (noise) from nearby welders
+                \item Modern welding schedules use:
+                \begin{itemize}
+                    \item Multi-impulse
+                    % \item Complex current profiles
+                    \item Require robust signal processing
+                \end{itemize}
+                \item Necessary to develop algorithms to detect welding current
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.6\textwidth}
+            \centering
+            \includegraphics[width=\linewidth]{images/spot_welders.jpg}
+            Proximate RSW Guns \cite{centerline_spot_welding}
+        \end{column}
+
+    \end{columns}
+\end{frame}
+
+%---------------------------------------------------
+
+\begin{frame}{Current Detection}
+\begin{columns}
+    % Left column (graphic)
+    \begin{column}{0.4\textwidth}
+        \begin{figure}
+            \centering
+            \includegraphics[width=\linewidth]{images/hall_sensor.jpg}\\
+            Hall Effect Sensor
+        \end{figure}
+    \end{column}
+
+    % Right column (text)
+    \begin{column}{0.6\textwidth}
+        \begin{itemize}
+            \item I intend to develop algorithms to detect current on/off welding events indirectly by measuring the welder's magnetic field using \textbf{Hall Effect Sensors (HES)}
+            \item Advantages of \textbf{HES}:
+            \begin{itemize}
+                \item No electrical connection to welding gun
+                \item Reduced integration overhead
+                \item Requires no signals to be provided directly by the factory
+            \end{itemize}
+        \end{itemize}
+    \end{column}
+\end{columns}
+\end{frame}
+
+%---------------------------------------------------
 \section{Background}
 \begin{frame}{Background}
     \begin{itemize}
@@ -55,7 +150,7 @@
     \begin{figure}
         \centering
         \includegraphics[width=0.9\linewidth]{images/signal-processing-system.png}
-        \caption{Example Signal Processing Pipeline \cite{signal_proc_image}}
+        Example Signal Processing Pipeline \cite{signal_proc_image}
         \label{fig:sig_proc_sys}
     \end{figure}    
 \end{frame}
@@ -108,7 +203,6 @@
     \item Modern sensing systems produce continuous streams of multi-dimensional data
     \item Raw sensor measurements typically contain: \cite{OHaver2026SignalsAndNoise}
     \begin{itemize}
-        \item Measurement noise
         \item Environmental interference
         \item Sensor artifacts
     \end{itemize}
@@ -146,7 +240,7 @@ where $i^* \in \{1, \ldots, K\}$ is the index of the target source
 %------------------------------------------------
 \section{Literature Review}
 \begin{frame}{Existing Solutions}
-Solutions to this problem can be broken down into two categories:
+I consider two classes of solutions to this problem:
 
 \begin{enumerate}
     \item Denoising approaches
@@ -158,48 +252,58 @@ Solutions to this problem can be broken down into two categories:
     \begin{itemize}
         \item Attempts to assign signal components to a collection of sources, the number of which is not know a priori
         \item Finds each of $\mathbf{X}_i(n)$
-        \item $\hat{\mathbf{Y}}(n)$ is the most prominent $\mathbf{X}_i(n)$
+        \item $\hat{\mathbf{Y}}(n)$ is the $\mathbf{X}_i(n)$ that satisfies some condition
+        \item Condition varies
     \end{itemize}
 \end{enumerate}
 
 \end{frame}
 
-%------------------------------------------------
-\begin{frame}{Denoising Approaches: Conventional Methods}
+\begin{frame}{Denoising Approaches: Conventional vs Deep Learning}
+    \begin{columns}[T] % <-- force top alignment
+    
+    % Left column
+    \begin{column}[T]{0.48\textwidth}
+    \textbf{Conventional Methods}
     \begin{itemize}
-        \item Khandekar \textit{et al.} conducted a comparative analysis of conventional denoising methods and modern deep learning approaches~\cite{Khandekar2025ECGDF}
-        \item Found that \textbf{traditional denoising} approaches:
-        \begin{itemize}
-            \item $\checkmark$ Are lightweight and easy to implement
-            \item $\checkmark$ Are suitable for resource-constrained environments
-            \item $\times$ Have performance degradations when noise is multi-source or unpredictable
-        \end{itemize}
-        \item Traditional approaches include:
-        \begin{itemize}
-            \item Wavelet Transform 
-            \item Adaptive Filtering
-            \item Empirical Mode Decomposition (EMD) 
-        \end{itemize}
+        \item $\checkmark$ Lightweight, easy to implement
+        \item $\checkmark$ Suitable for resource-constrained environments
+        \item $\times$ Performance degrades with unpredictable noise
     \end{itemize}
-\end{frame}
-%------------------------------------------------
-\begin{frame}{Denoising Approaches: Deep Learning Methods}
+    
+    \textit{Some Methods Considered:}
     \begin{itemize}
-        \item Khandekar \textit{et al.} conducted a comparative analysis of conventional denoising methods and modern deep learning approaches~\cite{Khandekar2025ECGDF}
-        \item Found that advanced \textbf{deep learning} approaches:
-        \begin{itemize}
-            \item $\checkmark$ Strong performance in preserving signal fidelity under challenging conditions
-            \item $\times$ Require large training datasets
-            \item $\times$ Higher computational cost and need careful fine tuning
-        \end{itemize}
-        \item Some deep learning approaches considered were SOTA implementations of:
-        \begin{itemize}
-            \item Convolutional Neural Networks (CNN) \cite{residualcnn}
-            \item Autoencoders  \cite{Zhang2025VMDRLS}
-            \item Generative Adversarial Networks (GAN) \cite{Zhang2025VMDRLS}
-            \item Transformers \cite{Mvuh2024MultichannelECGDenoising}
-        \end{itemize}
+        \item Wavelet Transform \cite{wavelet}
+        \item Adaptive Filtering \cite{lms_filter_svg}
+        \item Empirical Mode Decomposition (EMD) \cite{LI2025109818}
     \end{itemize}
+    
+    \end{column}
+    
+    % Right column
+    \begin{column}[T]{0.48\textwidth}
+    \textbf{Deep Learning Methods}
+    \begin{itemize}
+        \item $\checkmark$ Strong signal fidelity under complex noise
+        \item $\times$ Require large training datasets
+        \item $\times$ Higher computational cost, tuning required
+    \end{itemize}
+    
+    \vspace{0.3em}
+    \textit{Some Methods Considered:}
+    \begin{itemize}
+        \item CNNs \cite{residualcnn}
+        \item Autoencoders \cite{Zhang2025VMDRLS}
+        \item GANs \cite{Zhang2025VMDRLS}
+        \item Transformers \cite{Mvuh2024MultichannelECGDenoising}
+    \end{itemize}
+    \end{column}
+    \end{columns}
+    
+    \vspace{0.5em}
+    \centering
+    \footnotesize Based on Khandekar \textit{et al.} (2025) ~\cite{Khandekar2025ECGDF}
+
 \end{frame}
 
 %-------------------------------------------------
@@ -233,16 +337,16 @@ Solutions to this problem can be broken down into two categories:
 %-------------------------------------------------
 \begin{frame}{Denoising Approaches: Computational Speed}
     \begin{itemize}
-        \item Khandekar notes that EMD approaches are generally have slow processing \cite{Khandekar2025ECGDF}
-        \item They note in their comparison that LMS Adaptive Filtering is quick and computationally efficient.
-        \item Sharma \textit{et al.} applied an LMS filter to denoise an Mother and Embryo ECG signal \cite{sharma}
+        \item Khandekar notes that EMD approaches generally have slow processing \cite{Khandekar2025ECGDF}
+        \item He notes in his comparison that LMS Adaptive Filtering is quick and computationally efficient.
+        \item Sharma \textit{et al.} applied an LMS filter to denoise a pregnant Mother and baby's ECG signal \cite{sharma}
         \item Salah \textit{et al.} integrated an LMS filter into an FPGA ECG device which has significant computational restrictions \cite{salah}
     \end{itemize}
 
     \begin{figure}
         \centering
-        \includegraphics[width=0.35\linewidth]{images/adaptive_filter.png}
-        \caption{LMS Adaptive Filter Diagram \cite{lms_filter_svg}}
+        \includegraphics[width=0.35\linewidth]{images/adaptive_filter.png}\\
+        LMS Adaptive Filter Diagram \cite{lms_filter_svg}
         \label{fig:lms_filter}
     \end{figure}
 \end{frame}
@@ -253,8 +357,8 @@ Solutions to this problem can be broken down into two categories:
     \begin{itemize}
         \item Hu \textit{et al.} developed a real-time approach for voice separation based on FastICA \cite{Hu2025FactoryBS}
         \item Processes data 256 samples at a time
-        \item Achieves real-time BSS, assumes high speed data acquisition (8kHz)
-        \item However, the processing is in addition to acquisition time making it less suitable for slower data acquisition devices
+        \item Achieves real-time BSS, assumes high speed data acquisition (8 kHz)
+        \item Processing time is in addition to acquisition time making it less suitable for slower data acquisition devices, acquisition takes 32 ms
         \item Test performed on TMS320F28335 DSP platform
     \end{itemize}
     \begin{table}[htbp]
@@ -270,13 +374,13 @@ Solutions to this problem can be broken down into two categories:
             Power Consumption & 1.8 W & Core + Peripherals \\ \hline
         \end{tabular}
     \end{table}
-\end{frame}
+ \end{frame}
 %------------------------------------------------
 
 \begin{frame}{Gap Analysis}
     \begin{itemize}
         \item Denoising approaches process the entire signal which does not allow us to stream the data in real time
-        \item Solutions for BSS were developed for audio signals which:
+        \item Many solutions for BSS were developed for audio signals which:
         \begin{enumerate}
             \item Have high sampling rates allowing making large frame sizes feasible
             \item Latency requirements are based on the human ear which could be too slow for other applications
@@ -284,65 +388,42 @@ Solutions to this problem can be broken down into two categories:
         \item Real-time solutions are rare and are tuned for specific problem domains
     \end{itemize}
 \end{frame}
-%------------------------------------------------
-
-\section{Motivation}
-\begin{frame}{Research Motivation}
-    \begin{itemize}
-        \item Resistance Spot Welding (RSW) is the most used welding method \cite{met14020185}
-        \item Weld inspection after solidification only can view the final result
-        \item Inline process monitoring is a promising route to zero defect manufacturing \cite{Tusinean2024}
-        \item Real-time non-destructive process monitoring enables \cite{Tusinean2024}:
-        \begin{itemize}
-            \item Quick defect detection
-            \item Improved quality control, through adaptive welding
-            \item Reduced rework and scrap
-        \end{itemize}
-    \end{itemize}
-
-    \begin{figure}
-        \centering
-        \includegraphics[width=0.35\linewidth]{images/spot-welding-diagram.jpg}
-        \caption{Resistance Spot Weld Diagram \cite{TBWS2026resistance}}
-        \label{fig:rsw_diagram}
-    \end{figure}
-\end{frame}
 
 %------------------------------------------------
-\begin{frame}{Ultrasonic Process Monitoring Equipment (UPME)}
-    \begin{itemize}
-        \item Provides insight into the welding process as it occurs \cite{Tusinean2024}
-        \item Can identify defective welds and process deviations \cite{Tusinean2024}
-        \item Can be integrated into existing manufacturing settings \cite{Tusinean2024}
-        \item They are capable of:
-        \begin{itemize}
-            \item Fully automated operation
-            \item Long-term data logging and reporting
-            \item Cost-effective monitoring without human operators
-        \end{itemize}
-    \end{itemize}
-\end{frame}
+% \begin{frame}{Ultrasonic Process Monitoring Equipment (UPME)}
+%     \begin{itemize}
+%         \item Provides insight into the welding process as it occurs \cite{Tusinean2024}
+%         \item Can identify defective welds and process deviations \cite{Tusinean2024}
+%         \item Can be integrated into existing manufacturing settings \cite{Tusinean2024}
+%         \item They are capable of:
+%         \begin{itemize}
+%             \item Fully automated operation
+%             \item Long-term data logging and reporting
+%             \item Cost-effective monitoring without human operators
+%         \end{itemize}
+%     \end{itemize}
+% \end{frame}
 
 %------------------------------------------------
 
-\begin{frame}{Challenges in Industrial Integration}
-    \begin{itemize}
-        \item Automotive body production requires:
-        \begin{itemize}
-            \item High speed
-            \item High reliability
-            \item Minimal human intervention
-            \item Minimal customer integration support
-        \end{itemize}
-        \item Full automation requires:
-        \begin{itemize}
-            % \item Automatic sensor configuration
-            \item Robust welding event detection
-        \end{itemize}
-        \item Existing solutions require deep integration with factory equipment
-        \item High development and deployment costs
-    \end{itemize}
-\end{frame}
+% \begin{frame}{Challenges in Industrial Integration}
+%     \begin{itemize}
+%         \item Automotive body production requires:
+%         \begin{itemize}
+%             \item High speed
+%             \item High reliability
+%             \item Minimal human intervention
+%             \item Minimal customer integration support
+%         \end{itemize}
+%         \item Full automation requires:
+%         \begin{itemize}
+%             % \item Automatic sensor configuration
+%             \item Robust welding event detection
+%         \end{itemize}
+%         \item Existing solutions require deep integration with factory equipment
+%         \item High development and deployment costs
+%     \end{itemize}
+% \end{frame}
 
 %------------------------------------------------
 % \begin{frame}{Key Components of UPME}
@@ -359,106 +440,6 @@ Solutions to this problem can be broken down into two categories:
 % \end{frame}
 %------------------------------------------------
 
-\section{Case Study: Hall Effect Sensor Based Current Detection}
-
-\begin{frame}{Reducing Factory Interface Complexity}
-    \begin{itemize}
-        \item Industry efforts have been made to minimize the interface area between UPME and factory equipment
-        \item I intend to detect welding current on and off events by indirectly measuring magnetic field using Hall Effect Sensors (HES)
-        \item Advantages:
-        \begin{itemize}
-            \item No electrical connection to welding gun
-            \item Reduced integration overhead
-            \item Requires no signals to be provided directly by the factory 
-        \end{itemize}
-    \end{itemize}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Challenges with Hall Effect Sensors}
-    \begin{columns}
-        \begin{column}{0.4\textwidth}
-            \begin{itemize}
-                \item Manufacturing environments contain many RSW guns
-                \item Magnetic interference (noise) from nearby welders
-                \item Modern welding schedules use:
-                \begin{itemize}
-                    \item Multi-impulse
-                    \item Complex current profiles
-                    \item Require robust signal processing
-                \end{itemize}
-                \item Defining a single current signature is impractical
-            \end{itemize}
-        \end{column}
-        \begin{column}{0.6\textwidth}
-            \centering
-            \includegraphics[width=\linewidth]{images/spot_welders.jpg}
-            \captionof{figure}{Proximate RSW Guns \cite{centerline_spot_welding}}
-        \end{column}
-
-    \end{columns}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}{Research Objectives: HES Signals}
-    \begin{columns}
-        % Left column (text)
-        \begin{column}{0.55\textwidth}
-            \begin{itemize}
-                \item Analyze real HES signatures from different welding schedules
-                \item Simulate interference from multiple welding guns
-                \item Generate realistic synthetic datasets
-                \item Develop algorithms to:
-                \begin{enumerate}
-                    \item Filter out Hall Effect signal interference
-                    \item Detect current on/off events robustly from denoised signal
-                \end{enumerate}
-            \end{itemize}
-        \end{column}
-        
-        % Right column (images)
-        \begin{column}{0.45\textwidth}
-            \begin{figure}
-                \centering
-                \begin{subfigure}{0.48\textwidth}
-                    \centering
-                    \includegraphics[width=\linewidth]{images/cylinder_hall.jpg}
-                \end{subfigure}
-                \hfill
-                \begin{subfigure}{0.48\textwidth}
-                    \centering
-                    \includegraphics[width=\linewidth]{images/square_hall.jpg}
-                \end{subfigure}
-                \caption{Hall Effect Sensors installed on RSW Guns}
-            \end{figure}
-        \end{column}
-    
-    \end{columns}
-\end{frame}
-
-
-\begin{frame}{Algorithm Requirements}
-    \begin{itemize}
-        \item \textbf{Algorithm 1}: Filter out Hall Effect signal interference
-        \begin{itemize}
-            \item Real-time solution
-            \item Small frame size to account for slower 1kHz acquisition frequency
-            \item Minimal computational overhead to not disrupt main UPME processing 
-        \end{itemize}
-        \item \textbf{Algorithm 2}: Detect current on/off events
-        \begin{itemize}
-            \item Multi-impulse weld schedules
-            \item Real-time UPME Constraints
-        \end{itemize}
-    \end{itemize}
-
-    \begin{figure}
-        \centering
-        \includegraphics[width=0.5\linewidth]{images/hall_with_con.png}
-        \caption{Denoised Hall Effect Signal from RSW Gun with Current Detected}
-        \label{fig:hall_with_con}
-    \end{figure}
-\end{frame}
 %------------------------------------------------
 \begin{frame}{Problem Definition}
     \begin{columns}
@@ -474,8 +455,9 @@ Solutions to this problem can be broken down into two categories:
             field components along the $x$, $y$, and $z$ axes at sample $n$
         \end{column}
         \begin{column}{0.6\textwidth}
-            \includegraphics[width=\linewidth]{images/hall_effect_signal.png}
-            \captionof{figure}{Hall Effect Signal from a RSW Gun}
+            \includegraphics[width=\linewidth]{images/hall_effect_signal.png}\\
+            \centering
+            Hall Effect Signal from a RSW Gun
         \end{column}
     \end{columns}
 \end{frame}
@@ -520,17 +502,17 @@ denotes residual noise not attributable to any distinct target source
 
 %---------------------------------------------------------
 
-\begin{frame}{Problem Definition}
-We estimate the signal using a stateful algorithm relying on historically captured data for the observation window available at the current sample $n$:
-\[
-\left\{ \mathbf{Y}(j) \right\}_{j = \max(n - W_j + 1,\, 0)}^{\,n}
-\]
-where:
-\begin{itemize}
-    \item $W_j$ is the window length for the $j$-th lookup
-    \item $m$ is a small \textit{look-ahead delay}, representing the number of samples collected \emph{after} the target sample before estimation is performed
-\end{itemize}
-\end{frame}
+% \begin{frame}{Problem Definition - I THINK THAT A HISTORICAL WINDOW IS NEEDED}
+% We estimate the signal using a stateful algorithm relying on historically captured data for the observation window available at the current sample $n$:
+% \[
+% \left\{ \mathbf{Y}(j) \right\}_{j = \max(n - W_j + 1,\, 0)}^{\,n}
+% \]
+% where:
+% \begin{itemize}
+%     \item $W_j$ is the window length for the $j$-th lookup
+%     \item $m$ is a small \textit{look-ahead delay}, representing the number of samples collected \emph{after} the target sample before estimation is performed
+% \end{itemize}
+% \end{frame}
 
 %------------------------------------------------
 \begin{frame}{Problem Definition}
@@ -564,46 +546,334 @@ The objective is to find $\hat{\mathbf{Y}}(n-m)$ in \textbf{real-time}, with a m
 
     % --- Caption row ---
     \begin{minipage}[t]{0.42\linewidth}
-        \captionof{figure}{Noisy HES Signal, $K = 2$}
+        \centering
+        Noisy HES Signal, $K = 2$
         \label{fig:noisy_hall}
     \end{minipage}
     \hspace{0.09\linewidth}
     \begin{minipage}[t]{0.42\linewidth}
-        \captionof{figure}{Clean HES Signal, $\hat{\mathbf{Y}}(n)$}
+        \centering
+        Clean HES Signal, $\hat{\mathbf{Y}}(n)$
         \label{fig:clean_hall}
     \end{minipage}
 \end{figure}
+\end{frame}
 
+\section{Proposed Method}
+
+\begin{frame}{Research Objectives: HES Signals}
+    \begin{columns}
+        % Left column (text)
+        \begin{column}{0.55\textwidth}
+            \begin{itemize}
+                \item Analyze real HES signatures from different welding schedules
+                \item Simulate interference from multiple welding guns
+                \item Generate realistic synthetic datasets
+                \item Develop algorithms to:
+                \begin{enumerate}
+                    \item Filter out Hall Effect signal interference
+                    \item Detect current on/off events robustly from denoised signal
+                \end{enumerate}
+            \end{itemize}
+        \end{column}
+        
+        % Right column (images)
+        \begin{column}{0.45\textwidth}
+            \begin{figure}
+                \centering
+                \begin{subfigure}{0.48\textwidth}
+                    \centering
+                    \includegraphics[width=\linewidth]{images/cylinder_hall.jpg}
+                \end{subfigure}
+                \hfill
+                \begin{subfigure}{0.48\textwidth}
+                    \centering
+                    \includegraphics[width=\linewidth]{images/square_hall.jpg}
+                \end{subfigure}
+                Hall Effect Sensors installed on RSW Guns
+            \end{figure}
+        \end{column}
+    
+    \end{columns}
+\end{frame}
+
+
+\begin{frame}{Proposed Contributions}
+    \begin{itemize}
+        \item \textbf{Algorithm 1}: Filter out Hall Effect signal interference
+        \begin{itemize}
+            \item Real-time solution
+            \item Small frame size to account for slower 1kHz acquisition frequency
+            \item Minimal computational overhead to not disrupt main inline processing monitoring
+        \end{itemize}
+        \item \textbf{Algorithm 2}: Detect current on/off events
+        \begin{itemize}
+            \item Multi-impulse weld schedules
+            \item Real-time industrial constraints
+        \end{itemize}
+    \end{itemize}
+
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.5\linewidth]{images/hall_with_con.png}\\
+        Denoised Hall Effect Signal from RSW Gun with Current Detected
+        \label{fig:hall_with_con}
+    \end{figure}
+\end{frame}
+
+% -----------------------------------------------------------------------
+
+\begin{frame}{Experimental Setup}
+    \begin{columns}
+        % Left column (images)
+        \begin{column}{0.45\textwidth}
+        \begin{figure}
+            \centering
+            \begin{subfigure}{0.48\textwidth}
+                \centering
+                \includegraphics[width=\linewidth]{images/fancu_sideA.jpg}
+                \caption{Side A}
+            \end{subfigure}
+            \hfill
+            \begin{subfigure}{0.48\textwidth}
+                \centering
+                \includegraphics[width=\linewidth]{images/fancu_sideB.jpg}
+                \caption{Side B}
+            \end{subfigure}
+            Centerline Smart Gun
+        \end{figure}
+        \end{column}
+
+        % Right column (text)
+        \begin{column}{0.55\textwidth}
+            \begin{itemize}
+                \item Data was collected using two Hall Effect sensors attached to a Centerline Smart Gun
+                \item The first sensor (the primary) is installed as in a production setting
+                \item Second sensor (the proximate) is installed on a custom rig
+                \item Proximate sensor is installed 88 mm off the face of the gun
+            \end{itemize}
+        \end{column}
+    \end{columns}
 \end{frame}
 
 %------------------------------------------------
-\section{Proposed Method}
-\begin{frame}{Proposed Method - NEED HYPOTHESIS}
-    \begin{itemize}
-        \item Have an experiment already defined but need a method. I think \textbf{ICA} is promising here
-        \item If I apply X method to my dataset then we should find $\hat{Y}(n)$
-    \end{itemize}
-\end{frame}
-\subsection{Filtering Heuristic Algorithm}
-\subsection{Current Detection Algorithm}
+
+
+
 % -----------------------------------------------------------------------
+
+\begin{frame}{Experimental Setup}
+    \begin{columns}
+        \begin{column}{0.5\textwidth}
+            \begin{itemize}
+                \item At each position 50 ms, 200 ms and 400 ms welds are performed at 3 kA, 8 kA, and 11 kA current levels, for a total of 9 welds per position
+                \item Rig is then reversed and installed on side B of the gun
+                \item Total of 504 signals captured per sensor
+                \item \textbf{The primary captures ground truth signals}
+                \item \textbf{The proximate records a noise signature that will be used to add noise to the clean signals}
+            \end{itemize}
+        \end{column}
+    
+        \begin{column}{0.5\textwidth}
+        \begin{figure}
+            \centering
+            \begin{subfigure}{0.48\textwidth}
+                \centering
+                \includegraphics[width=\linewidth]{images/rig_gridview.jpg}
+                \caption{4x7 Sensor Grid}
+            \end{subfigure}
+            \hfill
+            \begin{subfigure}{0.48\textwidth}
+                \centering
+                \includegraphics[width=\linewidth]{images/rig_depth_view.jpg}
+                \caption{Depth View}
+            \end{subfigure}
+            Hall Effect rig for the \textbf{proximate sensor}
+        \end{figure}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------
+% ===== Slide 1: Formulation =====
+\begin{frame}{Composition Formulation}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Goal:} Augment a limited set of triaxial hall-effect sensor
+      recordings for training.
+
+      \medskip
+      Data was captured from the primary and the proximate:
+      \begin{itemize}
+        \item Primary signal
+              $\mathbf{p}[k] \in \mathbb{R}^3$
+        \item Proximate signal
+              $\mathbf{q}[k] \in \mathbb{R}^3$
+      \end{itemize}
+      each sampled at $1\;\text{kHz}$, for $n = 5000$ samples
+
+    \end{column}
+    \begin{column}{0.5\textwidth} 
+      \textbf{Composition:}
+      \[
+        \boxed{c_j[k] = p_j[k] + q_j[(k{-}s) \bmod n]}
+      \]
+      for $j \in \{x, y, z\}$, $k = 0, \ldots, n{-}1$
+    \end{column}
+    \end{columns}
+    \centering
+    \includegraphics[width=\textwidth]{images/raw_signals.png}
+\end{frame}
+
+% ===== Slide 2: Admissible Shift =====
+\begin{frame}{Admissible Circular Shift Selection}
+    \begin{center}
+        \includegraphics[width=0.48\textwidth]{images/circular_shift.png}
+        \includegraphics[width=0.48\textwidth]{images/circular_shift2.png}
+    \end{center}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+    \small
+      The circular shift introduces a \textbf{cut point}
+      $c = (n - s) \bmod n$ where the signal wraps
+
+      \medskip
+      \textbf{Constraint:} the cut must avoid all CON/COFF intervals.
+
+    \end{column}
+    \begin{column}{0.5\textwidth}
+        \textbf{Forbidden set} (buffer $\beta = 10$ samples):
+      \[
+        \mathcal{F} = \bigcup_i \{k : \text{con}_i {-} \beta \geq k
+        \geq \text{coff}_i {+} \beta\}
+      \]
+    
+      \textbf{Valid cut:} $c \sim \text{Uniform}\bigl(\{0,\ldots,n{-}1\}
+      \setminus \mathcal{F}\bigr)$
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Composed Signal Visualisation}
+\small
+\begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+        \textbf{Time-domain view}
+        \begin{itemize}
+            \item Horizontal axis: sample index
+            \item Vertical axis: sensor reading (mV)
+            \item All three components overlaid
+        \end{itemize}
+
+        \vspace{.75cm}
+
+        \textbf{3D scatter view} (CON/COFF filtered)
+        \begin{itemize}
+            \item Shows the composed signals purple
+            \item Cyan shows that the primary signal is consistent across all trials, magnitude proportionate to current level
+            \item If we can learn to ignore signatures that do not match the cyan, we will measure clean signals
+        \end{itemize}
+    \end{column}
+
+    \begin{column}{0.5\textwidth}
+        \begin{figure}
+            \centering
+            \includegraphics[width=0.95\textwidth]{images/composed_3d.png}
+            \vspace{-21em}
+            Significant Square Pulse Overlap
+        \end{figure}
+    \end{column}
+\end{columns}
+\end{frame}
+% -----------------------------------------------------------------------
+
+% \subsection{Filtering Heuristic Algorithm}
+
+
+\subsection{Current Detection Algorithm}
 
 \begin{frame}{Current Detection Algorithm Overview}
   \begin{block}{What it does}
     Identifies \textbf{Current~ON} (CON) and \textbf{Current~OFF} (COFF)
     transitions in a stream of Hall-effect magnitude samples using a
-    dual-window sliding-median approach.
+    dual-window sliding-median approach
   \end{block}
   \vspace{0.5em}
-  \begin{block}{How it works}
+  \begin{block}{The main idea}
     \begin{itemize}
       \item Two windows of configurable size slide over the sample buffer.
       \item A statistically significant difference between window medians
             signals a state transition.
       \item Processing loops until a \textbf{weld end} condition is
-            detected.
+            detected
     \end{itemize}
   \end{block}
+\end{frame}
+
+% -----------------------------------------------------------------------
+\begin{frame}{Summary of Current Detection Algorithm}
+  \begin{enumerate}
+    \item \textbf{DetectCurrent} loops, consuming one sample per iteration,
+          until the weld-end counter $c_\text{off}$ exceeds $T_e$
+    \item Each iteration runs \textbf{CurrentDetection}:
+          configures windows, records stats, checks for change
+    \item \textbf{SetWindows} swaps window sizes based on current state
+          to keep the stable region in the larger window
+    \item \textbf{DetectChange} uses a median-delta vs.\ std-dev test
+          ($\delta > \tau\sigma_{lw}$) for robustness to noise
+    \item \textbf{ChangeEvent} dispatches \textbf{CurrentOn} or
+          \textbf{CurrentOff} based on direction of change
+    \item Results are returned as a list of
+          $(i_\text{CON},\,i_\text{COFF})$ index pairs
+  \end{enumerate}
+\end{frame}
+%------------------------------------------------
+\section{Timeline}
+\begin{frame}{Research Timeline}
+\small
+\begin{tabular}{p{2.5cm} p{8cm}}
+\hline
+\textbf{Date} & \textbf{Milestone / Tasks} \\
+\hline
+Jul 15 -- Aug 10 & Develop proposed heuristic algorithm, initial design \\
+
+Aug 11 -- Aug 20 & Implement baseline methods (LMS, filters etc), initial evaluation \\
+
+Aug 21 -- Sep 5 & Parameter tuning, refinement of heuristic \\
+
+Sep 6 -- Sep 20 & Experimental evaluation, robustness analysis, comparisons \\
+
+Sep 21 -- Oct 1 & Thesis writing, figures, results consolidation \\
+
+Oct 2 -- Oct 10 & Revision, refinement, additional experiments (if needed) \\
+
+Oct 11 -- Oct 15 & Defense preparation (slides, rehearsal, final edits) \\
+\hline
+\end{tabular}
+\centering
+\textbf{Target Defense: Mid October 2026}
+\end{frame}
+%---------------------------------------------------------
+\section{References}
+
+\setbeamertemplate{bibliography item}[text]
+
+\begin{frame}[allowframebreaks]{References}
+    \bibliographystyle{IEEEtran}
+    \bibliography{references}
+\end{frame}
+
+%------------------------------------------------
+\section{Appendix}
+\begin{frame}
+    \centering
+    \Huge Thank You
+\end{frame}
+
+%------------------------------------------------
+\begin{frame}
+    \centering
+    \Huge Appendix: Detection Algorithm
 \end{frame}
 
 %------------------------------------------------------------
@@ -818,8 +1088,8 @@ DetectCurrent  (iterates on new samples until weld end)
     \column{0.25\textwidth}
         \centering
       \begin{alertblock}{Important Note}
-        Every CON event is eventually paired with exactly one COFF event.
-        The sentinel $\varnothing = -1$ marks an unpaired CON event.
+        Every CON event is eventually paired with exactly one COFF event
+        The sentinel $\varnothing = -1$ marks an unpaired CON event
       \end{alertblock}
   \end{columns}
 \end{frame}
@@ -854,7 +1124,7 @@ DetectCurrent  (iterates on new samples until weld end)
   \vspace{0.5em}
   \begin{block}{Note on noise floor}
     Standard deviation is clamped to $\sigma_\text{min} = 1.7$ to
-    prevent false positives on near-constant signal segments.
+    prevent false positives on near-constant signal segments
   \end{block}
 \end{frame}
 
@@ -862,61 +1132,18 @@ DetectCurrent  (iterates on new samples until weld end)
 \begin{frame}{Summary of Current Detection Algorithm}
   \begin{enumerate}
     \item \textbf{DetectCurrent} loops, consuming one sample per iteration,
-          until the weld-end counter $c_\text{off}$ exceeds $T_e$.
+          until the weld-end counter $c_\text{off}$ exceeds $T_e$
     \item Each iteration runs \textbf{CurrentDetection}:
-          configures windows, records stats, checks for change.
+          configures windows, records stats, checks for change
     \item \textbf{SetWindows} swaps window sizes based on current state
-          to keep the stable region in the larger window.
+          to keep the stable region in the larger window
     \item \textbf{DetectChange} uses a median-delta vs.\ std-dev test
-          ($\delta > \tau\sigma_{lw}$) for robustness to noise.
+          ($\delta > \tau\sigma_{lw}$) for robustness to noise
     \item \textbf{ChangeEvent} dispatches \textbf{CurrentOn} or
-          \textbf{CurrentOff} based on direction of change.
+          \textbf{CurrentOff} based on direction of change
     \item Results are returned as a list of
-          $(i_\text{CON},\,i_\text{COFF})$ index pairs.
+          $(i_\text{CON},\,i_\text{COFF})$ index pairs
   \end{enumerate}
-\end{frame}
-%------------------------------------------------
-\section{Timeline}
-\begin{frame}{Research Timeline}
-\small
-\begin{tabular}{p{2.5cm} p{8cm}}
-\hline
-\textbf{Date} & \textbf{Milestone / Tasks} \\
-\hline
-Apr 10 & Proposal Presentation \\
-
-Apr 11 -- Apr 30 & Data pipeline, synthetic data generation \\
-
-May 1 -- May 15 & Implement baseline methods (LMS, filters), initial evaluation \\
-
-May 16 -- Jun 5 & Develop proposed heuristic algorithm, parameter tuning \\
-
-Jun 6 -- Jun 25 & Experimental evaluation, robustness analysis, comparisons \\
-
-Jun 26 -- Jul 10 & Thesis writing, figures, results consolidation \\
-
-Jul 11 -- Jul 25 & Revision, refinement, additional experiments (if needed) \\
-
-Jul 26 -- Jul 31 & Defense preparation (slides, rehearsal, final edits) \\
-\hline
-\end{tabular}
-
-\vspace{0.5cm}
-\centering
-\textbf{Target Defense: Early August 2026}
-\end{frame}
-%---------------------------------------------------------
-\section{References}
-
-\begin{frame}[allowframebreaks]{References}
-    \bibliographystyle{IEEEtran}
-    \bibliography{references}
-\end{frame}
-
-%------------------------------------------------
-\begin{frame}
-    \centering
-    \Huge Thank You
 \end{frame}
 
 \end{document}
